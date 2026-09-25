@@ -1,7 +1,7 @@
 # Environment Variables
 
 The canonical, up-to-date list of every variable the app reads lives in
-[`.env.example`](https://github.com/parishcrm/parishcrm/blob/main/.env.example)
+[`.env.example`](https://github.com/ginutgeorge-Aus/parishcrm/blob/main/.env.example)
 in the repository — this page mirrors it, grouped by purpose. Copy it to
 `.env.local` for local development (see [[Installation]]) or `.env` for a
 deployment.

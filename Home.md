@@ -9,7 +9,7 @@ and donation receipts, in one app your church runs itself.
 > Your data stays on your own server, encrypted at rest.
 
 Built with Next.js 16 (App Router), Prisma 7 + PostgreSQL, NextAuth v5, and
-shadcn/ui. Licensed under [AGPL-3.0](https://github.com/parishcrm/parishcrm/blob/main/LICENSE).
+shadcn/ui. Licensed under [AGPL-3.0](https://github.com/ginutgeorge-Aus/parishcrm/blob/main/LICENSE).
 
 ## Getting started
 

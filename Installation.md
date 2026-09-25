@@ -19,7 +19,7 @@ Migrations are run from a source checkout **at the same tag as the image
 you're about to run** — keep your `.env` file in this checkout.
 
 ```bash
-git clone https://github.com/parishcrm/parishcrm.git
+git clone https://github.com/ginutgeorge-Aus/parishcrm.git
 cd parishcrm
 git checkout vX.Y.Z
 npm ci
