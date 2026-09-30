@@ -2,7 +2,8 @@
 
 ParishCRM sends every email — sign-in codes, receipts, reminders, letters —
 through Gmail SMTP (see [[Email Notifications|Email-Notifications]]). It needs
-two settings: `GMAIL_USER` and `GMAIL_APP_PASSWORD`.
+two settings: `GMAIL_USER` and `GMAIL_APP_PASSWORD`. If your host blocks SMTP,
+use [Resend instead](#host-blocks-smtp-use-resend-instead).
 
 ## Which account
 
@@ -49,6 +50,33 @@ them in `.env` (see [[Installation]]).
   template.
 - **If it leaks:** revoke it at the same page and create a new one — nothing
   else in ParishCRM needs rotating.
+
+## Host blocks SMTP? Use Resend instead
+
+Gmail sends over SMTP. Some hosts block outbound SMTP — **Railway blocks it on
+its Free, Trial and Hobby plans**, so sends time out and nobody receives a
+login code. Use [Resend](https://resend.com), which sends over HTTPS (port 443):
+
+1. Create a Resend account and **add your domain** (Domains → Add). Add the
+   SPF and DKIM DNS records it shows at your DNS provider, then wait for
+   **Verified**.
+2. Create an API key (API Keys → Create, permission **Sending access**).
+3. Set:
+   | Variable | Value |
+   |---|---|
+   | `RESEND_API_KEY` | The Resend API key |
+   | `MAIL_FROM` | A bare address on the verified domain, e.g. `noreply@yourchurch.org` |
+4. Redeploy. Setting `RESEND_API_KEY` switches **all** mail to Resend; the
+   `GMAIL_*` pair can be removed.
+
+- Without a verified domain, Resend only allows `onboarding@resend.dev` as
+  `MAIL_FROM`, and only delivers to your own Resend account address — enough
+  to test the first login, not for real use.
+- Free tier: 100 emails/day, 3,000/month.
+- `MAIL_FROM` is also the fallback church contact address and membership
+  notification destination. A send-only `noreply@` address receives nothing —
+  use a monitored mailbox, or set **Settings → Church Information** email and
+  **Settings → App Settings → Secretary email address(es)** after first login.
 
 ## Related pages
 

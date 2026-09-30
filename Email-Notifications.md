@@ -1,6 +1,6 @@
 # Email Notifications
 
-Every outbound email in the app — password resets, one-time login codes, receipts, reminders, letters — goes through one small mail module (`src/lib/email.ts`) built on Gmail SMTP via `nodemailer`. This page catalogues what emails exist, when they're sent, and how delivery is made resilient. See [[Membership-Applications]] and [[Membership-Letters]] for the two membership-specific emails, and [[Feedback-Widget]] for the (separate) public-feedback notification path.
+Every outbound email in the app — password resets, one-time login codes, receipts, reminders, letters — goes through one small mail module (`src/lib/email.ts`) built on Gmail SMTP via `nodemailer`, or the Resend HTTPS API when `RESEND_API_KEY` is set (for hosts that block SMTP). This page catalogues what emails exist, when they're sent, and how delivery is made resilient. See [[Membership-Applications]] and [[Membership-Letters]] for the two membership-specific emails, and [[Feedback-Widget]] for the (separate) public-feedback notification path.
 
 ## Using it
 
@@ -17,7 +17,7 @@ An applicant or family member never needs to do anything to *receive* these emai
 
 ### The send chokepoint
 
-`sendEmail()` and the type-specific `send*Email()` helpers (`sendPasswordResetEmail`, `sendFamilyUpdateInviteEmail`, `sendWelcomeEmail`, `sendMembershipNotificationEmail`, `sendWelcomeLetterEmail`, `sendRegistrationConfirmationEmail`, `sendEventReminderEmail`, `sendPaymentReminderEmail`, `sendReceiptEmail`, `sendDgrReceiptEmail`) all live in `src/lib/email.ts` and route every real send through a single internal function, `sendMailWithRetry`. No caller ever talks to the `nodemailer` transport directly. That chokepoint:
+`sendEmail()` and the type-specific `send*Email()` helpers (`sendPasswordResetEmail`, `sendFamilyUpdateInviteEmail`, `sendWelcomeEmail`, `sendMembershipNotificationEmail`, `sendWelcomeLetterEmail`, `sendRegistrationConfirmationEmail`, `sendEventReminderEmail`, `sendPaymentReminderEmail`, `sendReceiptEmail`, `sendDgrReceiptEmail`) all live in `src/lib/email.ts` and route every real send through a single internal function, `sendMailWithRetry`. No caller ever talks to the `nodemailer` transport directly. Under Resend, each message carries one `Idempotency-Key` reused across its internal retries (429/5xx/network), so a retry can never deliver a duplicate; a network failure that outlasts the retries is reported as "delivery UNKNOWN". That chokepoint:
 
 - Retries up to 3 times (short backoff) but **only** for errors that provably happened *before* the message reached the server (connection refused, DNS failure, TLS handshake failure, or a 4xx SMTP temporary-reject reply) — retrying after the server may have already accepted the message risks sending a duplicate.
 - Treats certain socket errors (timeout, reset, broken pipe) as **ambiguous** — the message may or may not have gone out — and does *not* retry them; instead it fails the send and raises an "email delivery UNKNOWN" alert so a human checks before manually resending.
@@ -57,6 +57,8 @@ Three of the emails (welcome, family-update invite, receipt) plus the birthday/a
 |---|---|
 | `GMAIL_USER` | The Gmail address emails are sent from (also the church's fallback contact address). Required at boot unless local dev sets `DISABLE_OTP=true`. |
 | `GMAIL_APP_PASSWORD` | Gmail app password for that account (not the account's normal login password) — see [[Gmail Setup|Gmail-Setup]]. |
+| `RESEND_API_KEY` | Optional. Switches all mail to the Resend HTTPS API (port 443) instead of Gmail SMTP — needed where the host blocks SMTP, e.g. Railway Free/Trial/Hobby. Makes the Gmail pair optional. See [[Gmail Setup|Gmail-Setup]]. |
+| `MAIL_FROM` | Required with `RESEND_API_KEY`: bare sender address on a Resend-verified domain. Replaces `GMAIL_USER` as the sender and fallback contact address. |
 | `MEMBERSHIP_SECRETARY_EMAIL` | Fallback destination for the "new membership application" notification. Precedence: an `ADMIN`-set Settings value, then this env var, then `GMAIL_USER`. |
 | `E2E_MOCK_EMAIL=true` | Test-only: swaps in an in-memory stub transport (logs the recipient only, never subject/body) so end-to-end tests don't need real SMTP. Inert in production. |
 
