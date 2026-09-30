@@ -56,7 +56,7 @@ Three of the emails (welcome, family-update invite, receipt) plus the birthday/a
 | Env var | Purpose |
 |---|---|
 | `GMAIL_USER` | The Gmail address emails are sent from (also the church's fallback contact address). Required at boot unless local dev sets `DISABLE_OTP=true`. |
-| `GMAIL_APP_PASSWORD` | Gmail app password for that account (not the account's normal login password). |
+| `GMAIL_APP_PASSWORD` | Gmail app password for that account (not the account's normal login password) — see [[Gmail Setup|Gmail-Setup]]. |
 | `MEMBERSHIP_SECRETARY_EMAIL` | Fallback destination for the "new membership application" notification. Precedence: an `ADMIN`-set Settings value, then this env var, then `GMAIL_USER`. |
 | `E2E_MOCK_EMAIL=true` | Test-only: swaps in an in-memory stub transport (logs the recipient only, never subject/body) so end-to-end tests don't need real SMTP. Inert in production. |
 

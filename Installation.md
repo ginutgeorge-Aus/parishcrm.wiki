@@ -4,14 +4,18 @@ ParishCRM ships as a single container image plus a PostgreSQL database — no
 other services required. This is one deployment per church (single-tenant);
 everything church-specific is configuration, not code.
 
+> **Railway?** Follow the one-click guide in the repo,
+> [`docs/deploy/railway.md`](https://github.com/ginutgeorge-Aus/parishcrm/blob/main/docs/deploy/railway.md),
+> instead of the steps below.
+
 ## What you need
 
 - **PostgreSQL 16** (any host; add `sslmode=require` for a remote database)
 - A **container runtime** (Docker, or any platform that runs an OCI image)
 - An **SMTP-capable Gmail account + app password** (sign-in codes, receipts,
-  notifications)
-- **Node.js 24** on the machine you run database migrations from — the
-  runtime image itself does not include the Prisma CLI
+  notifications) — see [[Gmail Setup|Gmail-Setup]]
+- **Node.js 24** on the machine you run admin scripts from (optional — the
+  image applies migrations itself)
 
 ## 1. Check out the release
 
@@ -43,12 +47,17 @@ for the full reference) and uncomment optional features as needed.
 
 ## 3. Create the schema
 
-Both commands read `.env` via dotenv (no shell expansion, so a `$` in a
-password is safe to use):
+The container runs `prisma migrate deploy` on every start (set
+`MIGRATE_ON_START=false` to run it yourself instead). If you run the admin
+script below *before* first starting the container, apply the schema manually
+first with `npx prisma migrate deploy`.
+
+For the first administrator, either use the `/setup` page after starting the
+app (step 5), **or** create one now with the script — not both, since `/setup`
+closes once any user exists. The script reads `.env` via dotenv (no shell
+expansion, so a `$` in a password is safe):
 
 ```bash
-npx prisma migrate deploy
-
 USER_EMAIL=you@example.org USER_PASSWORD='<a strong password>' \
   npx tsx --env-file=.env scripts/create-admin-user.ts
 ```
@@ -57,8 +66,8 @@ USER_EMAIL=you@example.org USER_PASSWORD='<a strong password>' \
 `USER_ROLE` (defaults to `ADMIN`; any role in the app's role enum is
 accepted). It's a no-op if a user with that email already exists.
 
-Repeat `npx prisma migrate deploy` from each new release tag before every
-upgrade — see [[Upgrading]].
+New releases apply their migrations automatically when the container
+restarts on the new image — see [[Upgrading]].
 
 > **Don't use `npm run db:push` or `npm run db:seed` on a real deployment** —
 > those are for local development only. `db push` records no migration
@@ -90,7 +99,14 @@ docker run -d --name parishcrm --env-file .env.docker -p 3000:3000 \
 
 ## 5. First login
 
-Sign in as the admin account you created in step 3, then configure:
+Skipped the script in step 3? Add `SETUP_TOKEN=<long random value>` to
+`.env`, regenerate `.env.docker` and recreate the container (a running
+container never sees `.env` changes). Open `https://<your-host>/setup`, enter
+the token and create the first administrator. The page only works while the
+database has no users; afterwards remove `SETUP_TOKEN` and recreate the
+container again.
+
+Sign in as the admin account you created, then configure:
 
 - **Settings** — church details, branding (logo, letterhead, colours),
   welcome letter, membership form options, email templates, receipts. See
@@ -139,3 +155,4 @@ update `DATABASE_URL` accordingly if you switch.
 - [[Upgrading]]
 - [[Operations Scripts|Operations-Scripts]]
 - [[Scheduled Jobs|Scheduled-Jobs]]
+- [[Gmail Setup|Gmail-Setup]]

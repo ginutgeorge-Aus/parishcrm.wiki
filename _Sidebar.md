@@ -3,6 +3,7 @@
 **Setup & Administration**
 - [Installation](Installation)
 - [Environment Variables](Environment-Variables)
+- [Gmail Setup](Gmail-Setup)
 - [Upgrading](Upgrading)
 - [Settings & Branding](Settings-and-Branding)
 - [Regional Configuration](Regional-Configuration)

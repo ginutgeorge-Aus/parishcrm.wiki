@@ -26,7 +26,7 @@ fallbacks used until an admin fills in the Settings form (see below).
 | `AUTH_SECRET` | Signs sessions and sign-in codes. Generate with `openssl rand -base64 32`. |
 | `AUTH_URL` | Public `https://` URL in production. Must exactly match the URL used to reach the app, or sign-in redirects break. |
 | `ENCRYPTION_KEY` | Field-level encryption key. Generate with `openssl rand -base64 32`. Back it up separately from the database — losing it makes encrypted member data unrecoverable. |
-| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Gmail SMTP credentials for sign-in codes (OTP), receipts, and notification emails. Required at boot unless `DISABLE_OTP` is set (local dev only); every other email feature still needs them regardless. |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | Gmail SMTP credentials for sign-in codes (OTP), receipts, and notification emails. Required at boot unless `DISABLE_OTP` is set (local dev only); every other email feature still needs them regardless. The password is a Gmail **app password**, not the account login — see [[Gmail Setup|Gmail-Setup]]. |
 
 ## Church identity (fallbacks)
 

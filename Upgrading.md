@@ -8,23 +8,21 @@ both the database schema and the running container to a new tag together.
 
 1. **Back up the database.** Always, before any upgrade that includes a
    schema migration.
-2. **Check out the new tag** in the same source checkout you use for
-   migrations (see [[Installation]]):
+2. **Restart the container on the new image tag** — pull
+   `ghcr.io/<owner>/<repo>:vX.Y.Z` and recreate the container (or however
+   your platform rolls out a new image). The container runs
+   `prisma migrate deploy` before the server starts, applying any new
+   migrations (a no-op if there are none).
+3. **If you set `MIGRATE_ON_START=false`**, run migrations yourself from a
+   source checkout at the same tag *before* step 2:
    ```bash
-   git fetch --tags
-   git checkout vX.Y.Z
-   npm ci
-   ```
-3. **Run migrations:**
-   ```bash
+   git fetch --tags && git checkout vX.Y.Z && npm ci
    npx prisma migrate deploy
    ```
-   This applies any new migrations since your last upgrade; it's a no-op if
-   there are none. Never use `prisma db push` or `migrate dev` against a real
-   deployment — only `migrate deploy`.
-4. **Restart the container on the new image tag** — pull
-   `ghcr.io/<owner>/<repo>:vX.Y.Z` and recreate the container (or however
-   your platform rolls out a new image).
+   Never use `prisma db push` or `migrate dev` against a real deployment —
+   only `migrate deploy`.
+4. **On Railway**, change the app service's image tag (Settings → Source) and
+   redeploy.
 5. **Check `<your-url>/api/health`** returns `200` after the restart.
 
 ## What to keep unchanged
